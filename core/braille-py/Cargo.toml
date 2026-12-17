@@ -1,0 +1,18 @@
+[package]
+name = "braille-py"
+description = "Python bindings of braille-core, for the eval harness (PLAN 2.2)."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lib]
+name = "braille_py"
+crate-type = ["cdylib"]
+
+[dependencies]
+braille-core = { path = "../braille-core" }
+braille-infer = { path = "../braille-infer" }
+pyo3 = { version = "0.27", features = ["extension-module", "abi3-py313"] }
+serde_json = "1"
+serde = "1"

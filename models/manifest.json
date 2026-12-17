@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "frozen_research_revision": "fb3a076806d5e83047a11950a601e01addc7c611",
+  "models": {
+    "printed": {
+      "checkpoint_sha256": "1f3775c5c2845edab3d5218583356f84fb7784c974f73777299945c05cf12d7f",
+      "checkpoint_run": "hybrid-phase4/sparse-sites/reader.pt",
+      "lineage": "YOLO11s-light v1 encoder/FPN; hybrid v1, tail blend and sparse training on Angelina/DSBI.",
+      "coreml": {
+        "path": "hybrid-phase4/sparse-sites/HybridBraille.mlpackage",
+        "package_tree_sha256": "bc08cd95684769e9f8d401be6a09e0d064c692285d03c72b25ab3810781c7a1f",
+        "files_sha256": {
+          "Data/com.apple.CoreML/model.mlmodel": "29a0ba6d0d5477c8c244ac722502cdb8e778553961c5fafaf3bdf69c82d8b55d",
+          "Data/com.apple.CoreML/weights/weight.bin": "1d40eee65908015c50b8f1878270ce7ea7be3b2e44f5c368a6f06c72db5ed5ba",
+          "Manifest.json": "b1e77b940e54b34cb1c6f0b7b311efbecb4e3755585ee13832ad350bc5994c88"
+        },
+        "approval_receipt": null
+      },
+      "cpu_onnx": null
+    },
+    "stage1": {
+      "checkpoint_sha256": "1947e2e2b2978f3ebcfd1be46d41a4269f90d51c2f4e10a15dff2759c679abb2",
+      "checkpoint_run": "natural-scene-clean/v2/stage1/s1v2_s_960/best.pt",
+      "lineage": "Direct Ultralytics YOLO11s COCO initialization; Roboflow and Commons, plus hard negatives.",
+      "coreml": {
+        "path": "natural-scene-clean/v3/coreml/NaturalStage1.mlpackage",
+        "package_tree_sha256": null,
+        "files_sha256": null,
+        "approval_receipt": null
+      }
+    },
+    "factorized": {
+      "checkpoint_sha256": "b50a79fe8b99b0e7edb91f34ff8e679b981bc8340b9ca5003eefb4d321793c79",
+      "checkpoint_run": "natural-scene-clean/v3/stage2/clean_factorized_v3/best.pt",
+      "lineage": "YOLO11s-light v1 initialization; Roboflow, Commons, Angelina/DSBI replay and hard negatives.",
+      "coreml": {
+        "path": "natural-scene-clean/v3/coreml/NaturalStage2Factorized.mlpackage",
+        "package_tree_sha256": null,
+        "files_sha256": null,
+        "approval_receipt": null
+      }
+    },
+    "hybrid": {
+      "checkpoint_sha256": "b73eaa841b359e831d91a69285cf75512eebc12259db17c9b707cffe64b89505",
+      "checkpoint_run": "natural-scene-clean/v2/stage2/clean_hybrid_v2/best.pt",
+      "lineage": "Warm-start from the sparse-sites document weights; Roboflow, Commons, Angelina/DSBI replay and hard negatives.",
+      "coreml": {
+        "path": "natural-scene-clean/v3/coreml/NaturalStage2Hybrid.mlpackage",
+        "package_tree_sha256": null,
+        "files_sha256": null,
+        "approval_receipt": null
+      }
+    }
+  }
+}

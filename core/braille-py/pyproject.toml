@@ -1,0 +1,19 @@
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[project]
+name = "braille-py"
+version = "0.1.0"
+license = "AGPL-3.0-only"
+requires-python = ">=3.13"
+description = "Python bindings for the earlier Debrailler ONNX reader."
+
+[tool.maturin]
+module-name = "braille_py"
+
+[tool.uv]
+# rebuild when the Rust sources change
+cache-keys = [{ file = "pyproject.toml" }, { file = "Cargo.toml" }, { file = "src/**/*.rs" },
+              { file = "../braille-core/Cargo.toml" }, { file = "../braille-core/src/**/*.rs" },
+              { file = "../braille-infer/Cargo.toml" }, { file = "../braille-infer/src/**/*.rs" }]

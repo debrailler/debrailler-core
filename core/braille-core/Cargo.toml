@@ -1,0 +1,13 @@
+[package]
+name = "braille-core"
+description = "Debrailler post-processing: heatmap peaks, cell decoding, lines, Unicode Braille."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[features]
+product-page = ["dep:serde"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"], optional = true }

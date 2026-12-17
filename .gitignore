@@ -1,0 +1,16 @@
+/build/
+/core/target/
+/.build/
+.swiftpm/
+__pycache__/
+*.pyc
+.DS_Store
+# Ignore payload formats, not the models/ directory containing metadata and approval receipts.
+*.mlmodelc/
+*.mlpackage/
+*.mlmodel
+*.onnx
+*.pt
+*.pth
+*.safetensors
+*.whl

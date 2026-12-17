@@ -1,0 +1,15 @@
+[package]
+name = "braille-document"
+description = "Current Debrailler Document reader with a caller-provided inference backend."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+braille-ffi = { path = "../braille-ffi" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[build-dependencies]
+cc = "1"

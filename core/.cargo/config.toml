@@ -1,0 +1,5 @@
+# tract-onnx-opl → rand → getrandom 0.4, which refuses to build for
+# wasm32-unknown-unknown without a backend. No op in our model draws random
+# numbers, so "unsupported" (errors if ever called) is enough (spikes/tract-check).
+[target.wasm32-unknown-unknown]
+rustflags = ['--cfg', 'getrandom_backend="unsupported"']

@@ -1,0 +1,4 @@
+module CBraille {
+    header "braille_ffi.h"
+    export *
+}

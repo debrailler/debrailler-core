@@ -1,0 +1,20 @@
+[package]
+name = "braille-infer"
+description = "Debrailler inference: preprocessing, scale estimation, the tract model runner, the page pipeline."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[features]
+default = ["image-io"]
+# Decode image files (JPEG/PNG, EXIF orientation). The web build gets pixels from the browser instead.
+image-io = ["dep:image"]
+
+[dependencies]
+braille-core = { path = "../braille-core", features = ["product-page"] }
+tract-onnx = "0.23.9"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"], optional = true }
