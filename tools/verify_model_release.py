@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
+import zipfile
 import json
 import os
 from pathlib import Path, PurePosixPath
@@ -245,22 +247,172 @@ def verify_payloads(staged, model_root, specs):
         raise GateError("\n".join(errors))
 
 
+def exact_fields(value, fields, name):
+    if not isinstance(value, dict) or set(value) != set(fields):
+        raise GateError(f"invalid {name} fields")
+
+
+def regular_bytes(path):
+    if path.absolute() != path.resolve(strict=True) or not path.is_file():
+        raise GateError(f"expected regular, non-symlinked file: {path.name}")
+    return path.read_bytes()
+
+
+def checked_set(root, required):
+    """Reject extra entries including empty directories and symlinked ancestors."""
+    def fail(exc):
+        raise exc
+    if root.absolute() != root.resolve(strict=True) or not root.is_dir():
+        raise GateError("missing or symlinked input directory")
+    seen = set()
+    parents = {p for name in required for p in name.parents}
+    for folder, dirs, files in os.walk(root, onerror=fail):
+        for name in dirs + files:
+            path = Path(folder) / name
+            relative = path.relative_to(root)
+            if path.is_symlink() or (path.is_dir() and relative not in parents):
+                raise GateError(f"unexpected directory or link: {relative}")
+            if name in files:
+                if not path.is_file() or relative not in required:
+                    raise GateError(f"unexpected download member: {relative}")
+                seen.add(relative)
+    if seen != set(required):
+        raise GateError("incomplete download inventory")
+
+
+def check_source_archive(root, archive, expected):
+    if archive is None:
+        raise GateError("downloads require --source-zip")
+    raw = regular_bytes(archive)
+    if hashlib.sha256(raw).hexdigest() != sha256(expected, "corresponding source archive"):
+        raise GateError("corresponding source ZIP digest mismatch")
+    index = regular_bytes(root / "SOURCE-SHA256SUMS")
+    inventory = {"SOURCE-SHA256SUMS": hashlib.sha256(index).hexdigest()}
+    for line in index.decode("utf-8").splitlines():
+        digest, sep, name = line.partition("  ")
+        path = portable_path(name, "source member")
+        if not sep or name in inventory or path.parts[0] in {"pytorch", "coreml"}:
+            raise GateError("invalid source inventory")
+        inventory[name] = sha256(digest, "source member")
+    if not {"MODEL-NOTICE.md", "HOWTO.md", "NOTICES.md", "TRAINING-INPUTS.md",
+            "source/debrailler-core/models/manifest.json",
+            "source/debrailler-research/research/debrailler_train/natural_export.py",
+            "source/debrailler-research/research/debrailler_train/hybrid_export.py",
+            "source/requirements-mac-arm64.lock", "review/local_export.py"} <= inventory.keys():
+        raise GateError("incomplete corresponding source")
+    if len({name.casefold() for name in inventory}) != len(inventory):
+        raise GateError("case collision in source manifest")
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        if sorted(z.namelist()) != sorted(inventory):
+            raise GateError("source ZIP member set mismatch")
+        for entry in z.infolist():
+            name = entry.filename
+            local = regular_bytes(root / name)
+            if (not stat.S_ISREG(entry.external_attr >> 16) or entry.file_size != len(local)
+                    or hashlib.sha256(local).hexdigest() != inventory[name] or z.read(entry) != local):
+                raise GateError(f"source ZIP content mismatch: {name}")
+
+
+def check_downloads(args):
+    # The external decision is independent of iOS/Core receipts. Its digest
+    # must be obtained from a trusted reviewer and never inferred from disk.
+    if (args.preflight or args.package or args.settings or args.manifest != MANIFEST
+            or args.models_root != MANIFEST.parent):
+        raise GateError("downloads use the complete fixed layout with no overrides or preflight")
+    if args.decision is None or not args.decision_sha256:
+        raise GateError("no independent all-four downloads decision and trusted digest")
+    raw = regular_bytes(args.decision)
+    if hashlib.sha256(raw).hexdigest() != sha256(args.decision_sha256, "decision"):
+        raise GateError("downloads decision digest mismatch")
+    decision = json_object(raw, "downloads decision")
+    exact_fields(decision, ("schema_version", "surface", "decision", "approved_by", "decision_reference",
+                            "license", "models", "corresponding_source"), "downloads decision")
+    if (type(decision["schema_version"]) is not int or decision["schema_version"] != 1
+            or decision["decision"] != "approved" or decision["surface"] != "downloads"
+            or decision["license"] != "AGPL-3.0-only"):
+        raise GateError("expected one AGPL-3.0-only downloads approval")
+    for field in ("approved_by", "decision_reference"):
+        if not isinstance(decision[field], str) or not decision[field].strip():
+            raise GateError(f"missing {field}")
+    source = decision["corresponding_source"]
+    exact_fields(source, ("sha256", "url", "rebuild_instructions", "third_party_notices"), "source")
+    for field in ("url", "rebuild_instructions", "third_party_notices"):
+        url = source[field]
+        check_https(url, field)
+        parsed = urlsplit(url)
+        if (any(c.isspace() or ord(c) < 32 or ord(c) == 127 for c in url) or "\\" in url or "@" in parsed.netloc
+                or not parsed.path.strip("/") or parsed.port == 0):
+            raise GateError(f"invalid source URL: {field}")
+    exact_fields(decision["models"], ROLES, "downloads roles")
+    root = MANIFEST.parents[3]
+    catalog = json_object(regular_bytes(MANIFEST), "catalog")
+    if type(catalog.get("schema_version")) is not int or catalog["schema_version"] != 1:
+        raise GateError("invalid catalog version")
+    records = catalog.get("models")
+    exact_fields(records, ROLES, "catalog roles")
+    settings = json_object(regular_bytes(root / "source/debrailler-ios/Sources/PageRectification/Resources/reader-settings.json"), "settings")
+    packages, weights, trees = {}, {}, {}
+    for role in ROLES:
+        model = records[role]
+        if not isinstance(model, dict) or not isinstance(model.get("coreml"), dict):
+            raise GateError("missing Core ML record")
+        entry = model["coreml"]
+        checkpoint = sha256(model.get("checkpoint_sha256"), role)
+        pt = portable_path(model.get("checkpoint_run"), role)
+        ml = portable_path(entry.get("path"), role)
+        if (pt.suffix != ".pt" or ml.suffix != ".mlpackage" or
+                iOS_binding(settings, role) != (str(ml), checkpoint)):
+            raise GateError(f"{role}: invalid download binding")
+        files = entry.get("files_sha256")
+        exact_fields(files, ("Manifest.json", "Data/com.apple.CoreML/model.mlmodel",
+                             "Data/com.apple.CoreML/weights/weight.bin"), "Core ML members")
+        for digest in files.values():
+            sha256(digest, role)
+        tree = package_tree_sha256(files)
+        if (tree != entry.get("package_tree_sha256") or
+                decision["models"][role] != {"checkpoint_sha256": checkpoint, "package_tree_sha256": tree}):
+            raise GateError(f"{role}: decision does not bind this checkpoint and tree")
+        weights[pt] = checkpoint
+        trees[ml] = tree
+        packages[ml] = files
+    for group in (weights, trees):
+        if len({str(k).casefold() for k in group}) != 4 or len(set(group.values())) != 4:
+            raise GateError("expected four distinct models")
+    check_source_archive(root, args.source_zip, source["sha256"])
+    checked_set(root / "pytorch", weights)
+    checked_set(root / "coreml", {ml / name for ml, files in packages.items() for name in files})
+    for pt, expected in weights.items():
+        if file_sha256(root / "pytorch" / pt) != expected:
+            raise GateError(f"checkpoint mismatch: {pt}")
+    for ml, files in packages.items():
+        verify_tree(root / "coreml" / ml, files)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--surface", choices=SURFACES, required=True)
+    parser.add_argument("--surface", choices=(*SURFACES, "downloads"), required=True)
     parser.add_argument("--manifest", type=Path, default=MANIFEST)
     parser.add_argument("--settings", type=Path, help="app reader settings (required for iOS)")
     parser.add_argument("--models-root", type=Path, default=MANIFEST.parent)
     parser.add_argument("--package", action="append", default=[], metavar="MODEL_ID=PATH")
     parser.add_argument("--preflight", action="store_true", help="verify pins/sign-off only; never read payloads")
+    parser.add_argument("--source-zip", type=Path, help="exact source archive for downloads")
+    parser.add_argument("--decision", type=Path, help="external all-four downloads decision")
+    parser.add_argument("--decision-sha256", help="independently trusted downloads decision SHA-256")
     args = parser.parse_args(argv)
     try:
+        if args.surface == "downloads":
+            check_downloads(args)
+            print("downloads: decision binding, corresponding source and all four pairs verified")
+            return 0
+        if any(x is not None for x in (args.decision, args.decision_sha256, args.source_zip)):
+            raise GateError("download decision does not authorize this surface")
         if args.preflight and args.package:
             raise GateError("--package is not used in --preflight")
         staged = validate_metadata(args.manifest, args.surface, args.settings)
         if not args.preflight:
             verify_payloads(staged, args.models_root, args.package)
-    except (GateError, OSError) as exc:
+    except (ValueError, OSError, zipfile.BadZipFile, RuntimeError) as exc:
         print(f"Debrailler {args.surface} model release blocked:\n{exc}", file=sys.stderr)
         return 1
     print(f"{args.surface}: release model {'receipt preflight only' if args.preflight else 'payload verification'} passed"

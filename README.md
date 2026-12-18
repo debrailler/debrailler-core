@@ -5,6 +5,9 @@ candidate contains the C++ document stages used by the iOS app, their Rust
 decoder, a safe Rust API and the Swift Core ML model adapter. It contains no
 weights, photographed pages, credentials, or training environment.
 
+For the private macOS and Linux decoder archives, C link example and Rust
+source crate, see [Decoder downloads](LIBRARIES.md).
+
 ## Current Document reader
 
 The API takes **upright, already rectified RGBA** pixels. A synchronous

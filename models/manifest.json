@@ -24,8 +24,12 @@
       "lineage": "Direct Ultralytics YOLO11s COCO initialization; Roboflow and Commons, plus hard negatives.",
       "coreml": {
         "path": "natural-scene-clean/v3/coreml/NaturalStage1.mlpackage",
-        "package_tree_sha256": null,
-        "files_sha256": null,
+        "package_tree_sha256": "22c9ee357ec1d802481511a49b43ce21b5afbad977459770c79fbe0817545b7f",
+        "files_sha256": {
+          "Data/com.apple.CoreML/model.mlmodel": "0bf4648907a079a282d57eb8f45ac17c010a687446eaa9848e10751c815609d2",
+          "Data/com.apple.CoreML/weights/weight.bin": "d970183cbcf5eb3c96a643341ea0ec7f522330b9d06eff81ab1f0c0fcfb2404e",
+          "Manifest.json": "704dc969ae2d815397d75f9fdc6ce5159ebce44d4f0b64829829db50a4f78301"
+        },
         "approval_receipt": null
       }
     },
@@ -35,8 +39,12 @@
       "lineage": "YOLO11s-light v1 initialization; Roboflow, Commons, Angelina/DSBI replay and hard negatives.",
       "coreml": {
         "path": "natural-scene-clean/v3/coreml/NaturalStage2Factorized.mlpackage",
-        "package_tree_sha256": null,
-        "files_sha256": null,
+        "package_tree_sha256": "9c843dff6a05eb8269fa4c94ada235bb8e679c53a680afb4517d083ce47f90d4",
+        "files_sha256": {
+          "Data/com.apple.CoreML/model.mlmodel": "07e554310735913fbd58912ceea8d4cfa8d5f5bb010165ffd1b4a60c99f0257e",
+          "Data/com.apple.CoreML/weights/weight.bin": "5b221ad4230e5fd5174f6cced7036be9c7500498fa08a4332379781d022ae2d2",
+          "Manifest.json": "d15e69c4248726076e5e3736427e0fc79f9088ff83788d7db7e5628b00d1b237"
+        },
         "approval_receipt": null
       }
     },
@@ -46,8 +54,12 @@
       "lineage": "Warm-start from the sparse-sites document weights; Roboflow, Commons, Angelina/DSBI replay and hard negatives.",
       "coreml": {
         "path": "natural-scene-clean/v3/coreml/NaturalStage2Hybrid.mlpackage",
-        "package_tree_sha256": null,
-        "files_sha256": null,
+        "package_tree_sha256": "f20799b25d117dd1047dda94177165bff4eb9d0e05c454398bb013bca02d9bd9",
+        "files_sha256": {
+          "Data/com.apple.CoreML/model.mlmodel": "59f8bd1aed937c2d1508f6dac1edc5cdf6cd25984640f91341432f4755121485",
+          "Data/com.apple.CoreML/weights/weight.bin": "4d8b70b632eb3881ad1fb97d5cf7f4404b10dc03b55914e8b4aa6976890616aa",
+          "Manifest.json": "5ea381e80830e708d3afab94c25057ebb7f78a3ded08c8ab1ea3972e30dfb30d"
+        },
         "approval_receipt": null
       }
     }
