@@ -1,28 +1,44 @@
 # Debrailler decoder downloads
 
-For private review. This decoder turns model probability maps into Unicode
+This decoder turns model probability maps into Unicode
 Braille and geometry. Bring your own inference provider. There are no weights,
 ONNX runtimes, OpenCV binaries or full-image reader binaries in these downloads.
 See `models/README.md` in the source ZIP for separate model release checks.
 
 ## Obtain and verify
 
-In the private Core repository, open **Actions → Private decoder libraries**,
-choose **Run workflow** on **main**, then open the run for the reviewed commit.
-Download the artifact for your target and unzip the outer Actions archive.
-Artifacts expire after seven days or the repository policy limit. This workflow
-cannot create a release. Keep the downloads private and review their contents,
-notices and source before distribution.
+Use the [Core releases page](https://github.com/debrailler/debrailler-core/releases).
+Choose a release that lists the decoder for your target. Save its checksum file,
+source ZIP, Rust crate and your target ZIP together. If the release has no
+decoder for your platform, follow the local build instructions below.
+The private Actions workflow is limited to maintainers.
 
 - `debrailler-decoder-aarch64-apple-darwin.zip` targets Apple Silicon macOS.
 - `debrailler-decoder-x86_64-unknown-linux-gnu.zip` targets x86-64 GNU/Linux.
-- Each job also provides `debrailler-core-source.zip`, the Cargo source package
-  `braille-core-0.1.0.crate`, and a checksum file for all three downloads.
 
-Check the run and commit independently. From the extracted artifact, use
-`shasum -a 256 -c SHA256SUMS-*` on macOS or `sha256sum -c SHA256SUMS-*` on Linux.
-Checksums detect changes. Verify the builder independently. Keep the source
-and crate alongside the binary. The binary's `BUILD.txt` records their hashes,
+For a release with a combined `SHA256SUMS`, restrict the check to the
+three files you selected. In a fresh directory set the exact target and run
+
+```sh
+target=aarch64-apple-darwin  # or x86_64-unknown-linux-gnu
+python3 - "$target" <<'PY'
+from hashlib import sha256
+from pathlib import Path
+import sys
+pins = {name: digest for digest, name in
+        (line.split() for line in Path("SHA256SUMS").read_text().splitlines())}
+for name in ("debrailler-core-source.zip", "braille-core-0.1.0.crate",
+             "debrailler-decoder-" + sys.argv[1] + ".zip"):
+    if pins[name] != sha256(Path(name).read_bytes()).hexdigest():
+        raise SystemExit("Checksum mismatch for " + name)
+    print("Verified", name)
+PY
+```
+
+For a local build, use `shasum -a 256 -c SHA256SUMS-*` on macOS or
+`sha256sum -c SHA256SUMS-*` on Linux. Check the release and commit
+independently. Keep the source and crate alongside the binary.
+The binary's `BUILD.txt` records their hashes,
 target, revision and compiler versions.
 
 ## Use the C library
@@ -92,5 +108,7 @@ including host procedural macros. `archive-members.txt` lists actual archive
 members. The tree alone cannot identify code retained after final linking.
 See `LICENSE`, `THIRD_PARTY_NOTICES.md`, the checked upstream crate texts in
 `licenses/rust-ios` (shared with this decoder) and the selected toolchain's
-`licenses/rust-stdlib/COPYRIGHT-library.html` and associated license texts.
+`licenses/rust-stdlib/COPYRIGHT-library.html` and associated license texts. The
+`rust-1.94.1-supplement.txt` file in the same folder covers five additional
+standard library dependencies.
 Review the final link and runtime dependencies of each consuming application.

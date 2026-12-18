@@ -74,6 +74,7 @@ core/braille-py/src/ctc.rs
 core/braille-py/src/lib.rs
 core/braille-py/src/product.rs
 core/rust-toolchain.toml
+licenses/rust-1.94.1-supplement.txt
 licenses/rust-ios/itoa-1.0.18/LICENSE-APACHE
 licenses/rust-ios/itoa-1.0.18/LICENSE-MIT
 licenses/rust-ios/memchr-2.8.3/LICENSE-MIT

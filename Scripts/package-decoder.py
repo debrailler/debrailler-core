@@ -103,6 +103,10 @@ def notices(src, bundle, cargo):
     dest = bundle / "licenses/rust-stdlib"
     shutil.copytree(rust / "licenses", dest / "licenses")
     shutil.copyfile(rust / "COPYRIGHT-library.html", dest / "COPYRIGHT-library.html")
+    supplement = src / "licenses/rust-1.94.1-supplement.txt"
+    require(sha(supplement) == "3589119dfef341beb31e571a5e717e4405dafc390443b40d2994825d0a9f53a0",
+            "Review Rust 1.94.1 supplemental notices")
+    shutil.copyfile(supplement, dest / supplement.name)
 
 
 def link_check(bundle, scratch, libs):
