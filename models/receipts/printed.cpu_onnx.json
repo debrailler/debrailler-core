@@ -4,7 +4,7 @@
   "model_id": "printed",
   "format": "cpu_onnx",
   "checkpoint_sha256": "f8a56bcd0d4ef5892cea808b06db75bd57ed46a41b12826dbd4ba98b1c42d057",
-  "artifact_sha256": "34db59d3df500d3c0201cad1ae73ebcb6d8c76ff4fff040fca85131cf0cf2d68",
+  "artifact_sha256": "706056f5301763fa6a493074f62414b1112cd8e65b1023c945516cf137b03cd2",
   "approved_surfaces": [
     "core"
   ],
@@ -13,8 +13,14 @@
   "license": "Apache-2.0",
   "corresponding_source": {
     "url": "https://github.com/debrailler/debrailler-research",
-    "revision": "87110866eeae17c1b695a5e7afde35c691af2e12",
-    "rebuild_instructions": "https://github.com/debrailler/debrailler-research/blob/feat/clean-yolo/docs/TRAINING.md",
-    "third_party_notices": "https://github.com/debrailler/debrailler-core/blob/feat/clean-yolo/THIRD_PARTY_NOTICES.md"
+    "revision": "3c3c44f72db99835c41b5cbf60cb3e2f2d8500de",
+    "rebuild_instructions": "https://github.com/debrailler/debrailler-research/blob/3c3c44f72db99835c41b5cbf60cb3e2f2d8500de/docs/TRAINING.md",
+    "third_party_notices": "https://github.com/debrailler/debrailler-research/blob/3c3c44f72db99835c41b5cbf60cb3e2f2d8500de/THIRD_PARTY_NOTICES.md"
+  },
+  "metadata_only_change": {
+    "original_artifact_sha256": "34db59d3df500d3c0201cad1ae73ebcb6d8c76ff4fff040fca85131cf0cf2d68",
+    "original_export_revision": "87110866eeae17c1b695a5e7afde35c691af2e12",
+    "original_receipt_sha256": "7b6d83a8172b65882d5ea78f2bef3ea31e06aad22495b398e7aba3e5623929f6",
+    "description": "Removed 162 path-bearing pkg.torch.onnx.stack_trace node entries. Graph, initializers and model metadata are unchanged. The existing Core decision predates this metadata cleanup."
   }
 }

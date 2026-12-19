@@ -21,10 +21,10 @@
       },
       "cpu_onnx": {
         "path": "HybridBraille.onnx",
-        "file_sha256": "34db59d3df500d3c0201cad1ae73ebcb6d8c76ff4fff040fca85131cf0cf2d68",
+        "file_sha256": "706056f5301763fa6a493074f62414b1112cd8e65b1023c945516cf137b03cd2",
         "approval_receipt": {
           "path": "receipts/printed.cpu_onnx.json",
-          "sha256": "7b6d83a8172b65882d5ea78f2bef3ea31e06aad22495b398e7aba3e5623929f6"
+          "sha256": "3c7d3ca232a905f418a4ea54343f4147da3ceb726fc70ebb459f0e74beb3a5ae"
         }
       }
     },
