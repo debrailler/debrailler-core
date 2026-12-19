@@ -353,6 +353,48 @@ static void orientation(const cv::FileNode &counts) {
     assert(trial(-1, 0, 24, 4, true).page.cells.empty());
     assert(!trial(0, 0, 24, 4, true).page.cells.empty());
     assert(!trial(-1, 0, 24, 1, true).page.cells.empty());
+
+    // Upright math/numeric pages dense with lower-cell indicators (⠰) and
+    // numeric prefixes (⠼⠃) must not falsely flip 180 degrees, while the same
+    // page scanned upside down (⠰⠏) must flip back upright.
+    auto mathPage = [](bool inverted) {
+        // 8 repetitions of: ⠰ ⠼ ⠃ ⠖ (48, 60, 3, 22) and its exact 180-deg half-turn
+        // in reverse slot order: ⠚ ⠰ ⠏ ⠃ (26, 48, 15, 3). Unigram odds alone are
+        // negative (-0.29/cell), so the prose prior falsely flips this without
+        // the numeric-prefix bigram cue.
+        const std::array<int, 4> upright{48, 60, 3, 22};
+        const std::array<int, 4> flipped{26, 48, 15, 3};
+        const auto &seq = inverted ? flipped : upright;
+        Page page;
+        for (int rep = 0; rep < 8; ++rep) {
+            for (int k = 0; k < 4; ++k) {
+                page.cells.push_back({{6, 3}, seq[k], .9, {rep * 5 + k, 0}});
+            }
+        }
+        return page;
+    };
+    {
+        auto image = raster();
+        auto res = readOriented(
+            image, DB_ORIENTATION_AUTO, odds,
+            [&](const cv::Mat &input, const Progress &) {
+                bool turned = input.at<cv::Vec3b>(3, 6)[0] == 255;
+                return mathPage(turned);
+            },
+            [](double) {});
+        assert(res.turns == 0);
+    }
+    {
+        auto image = raster();
+        auto res = readOriented(
+            image, DB_ORIENTATION_AUTO, odds,
+            [&](const cv::Mat &input, const Progress &) {
+                bool turned = input.at<cv::Vec3b>(3, 6)[0] == 255;
+                return mathPage(!turned);
+            },
+            [](double) {});
+        assert(res.retried && res.turns == 2);
+    }
 }
 
 enum class Prediction { Complete, Interrupted, NonFinite, Partial };
