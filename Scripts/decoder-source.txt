@@ -41,7 +41,10 @@ core/braille-core/tests/ctc.rs
 core/braille-core/tests/decoder_candidate.rs
 core/braille-document/Cargo.toml
 core/braille-document/build.rs
+core/braille-document/examples/document_onnx.rs
 core/braille-document/src/lib.rs
+core/braille-document/src/onnx.rs
+core/braille-document/tests/onnx.rs
 core/braille-document/tests/reader.rs
 core/braille-ffi/Cargo.toml
 core/braille-ffi/include/braille_ffi.h

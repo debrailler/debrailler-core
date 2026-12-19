@@ -97,8 +97,10 @@ version = "0.1.0"
 dependencies = [
  "braille-ffi",
  "cc",
+ "image",
  "serde",
  "serde_json",
+ "tract-onnx",
 ]
 
 [[package]]

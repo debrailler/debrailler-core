@@ -1,19 +1,20 @@
 # Debrailler Core
 
-Core Braille document recognition library for Debrailler: C++ page stages, Rust post-processing decoder, C ABI, safe Rust API, and Swift Core ML adapter.
+Debrailler Core combines C++ page processing and Rust Braille decoding behind a C ABI and a safe Rust API. It includes a Rust ONNX adapter and a Swift Core ML adapter.
 
 No model weights or private fixtures are committed here; see [models/README.md](models/README.md) for the pinned clean-room model catalog and [LIBRARIES.md](LIBRARIES.md) for prebuilt decoder archives.
 
 ## Architecture
 
-The Document reader accepts **upright, rectified RGBA** pixels and calls a synchronous tile inference provider with packed `1024 × 1024 × 3` RGB tiles (`[0, 1]` FP32). Each call returns 9 contiguous `256 × 256` probability planes (recto, verso, center, dots 1–6), which the native pipeline decodes into Unicode Braille lines, cells, and dot coordinates.
+The Document reader accepts **upright, rectified RGBA** pixels and calls a synchronous tile inference provider with packed `1024 × 1024 × 3` RGB8 tiles. The ONNX and Core ML providers convert these bytes to planar FP32 in `[0, 1]`. Each call returns 9 contiguous `256 × 256` probability planes (recto, verso, center, dots 1–6), which the native pipeline decodes into Unicode Braille lines, cells, and dot coordinates.
 
 | Component | Entry point | Purpose |
 | --- | --- | --- |
 | Safe Rust API | [`braille_document::read_rgba`](core/braille-document/src/lib.rs) | Native Document reader with pluggable inference callback |
+| Document ONNX adapter | [`braille_document::OnnxTileProvider`](core/README.md#document-onnx) | Optional `onnx` feature for the v4 RGB model on CPU |
 | C ABI | [`db_read_printed_oriented`](core/braille-ffi/include/braille_ffi.h) | Static library linked by iOS and C/C++ consumers |
 | Swift Core ML adapter | [`DebraillerInference`](Sources/DebraillerInference) | Core ML tile runner and checkpoint/tensor contract checks |
-| Standalone ONNX / Python | [`braille-infer` / `braille-py`](core/README.md) | CPU ONNX (`tract`) runner and PyO3 bindings |
+| Standalone ONNX / Python | [`braille-infer` / `braille-py`](core/README.md) | Variable-size grayscale runner and PyO3 bindings |
 
 ## Quick Start (Linux)
 

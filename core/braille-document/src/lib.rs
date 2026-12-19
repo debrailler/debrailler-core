@@ -3,6 +3,11 @@
 //! Current Document pipeline with a model-independent, synchronous tile provider.
 //! The caller supplies upright, rectified RGBA; this API does not find page corners.
 
+#[cfg(feature = "onnx")]
+mod onnx;
+#[cfg(feature = "onnx")]
+pub use onnx::OnnxTileProvider;
+
 use braille_ffi::{DBResult, db_valid_source_size};
 use serde::Deserialize;
 use std::ffi::{CStr, CString, c_char, c_void};
@@ -101,7 +106,8 @@ impl<E: std::fmt::Display> std::fmt::Display for ReadError<E> {
     }
 }
 
-impl<E: std::error::Error + 'static> std::error::Error for ReadError<E> {}
+// A provider can report a displayable error such as tract's anyhow::Error.
+impl<E: std::fmt::Debug + std::fmt::Display + 'static> std::error::Error for ReadError<E> {}
 
 type PredictFn = extern "C" fn(*mut c_void, *const u8, *mut f32) -> i32;
 type ProgressFn = extern "C" fn(*mut c_void, f64);
