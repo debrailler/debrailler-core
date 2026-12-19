@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "decision": "approved",
+  "model_id": "factorized",
+  "format": "coreml",
+  "checkpoint_sha256": "a2efb42dfbd14ef0b787a01aab99edff6d0394726a3299048ae59ffa7cd5b707",
+  "artifact_sha256": "d1358e005bb2b053d24c96c2eb40cee2647cdf4bb7c13274f31ab2583f3c4036",
+  "approved_surfaces": [
+    "ios"
+  ],
+  "approved_by": "Debrailler Project Owner",
+  "decision_reference": "clean-room-v4-apache2-cutover-2026-12-19",
+  "license": "Apache-2.0",
+  "corresponding_source": {
+    "url": "https://github.com/debrailler/debrailler-research",
+    "revision": "194bc645a339b10ad2e59ea4dd0054e15a95dc8c",
+    "rebuild_instructions": "https://github.com/debrailler/debrailler-research/blob/feat/clean-yolo/docs/TRAINING.md",
+    "third_party_notices": "https://github.com/debrailler/debrailler-core/blob/feat/clean-yolo/THIRD_PARTY_NOTICES.md"
+  }
+}

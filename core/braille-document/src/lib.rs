@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: MIT
 
 //! Current Document pipeline with a model-independent, synchronous tile provider.
 //! The caller supplies upright, rectified RGBA; this API does not find page corners.

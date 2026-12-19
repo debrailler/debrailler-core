@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: MIT
 // Compile against the packaged static decoder. No model or image is needed.
 #include "braille_ffi.h"
 #include <math.h>

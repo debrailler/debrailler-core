@@ -1,90 +1,57 @@
 # Debrailler Core
 
-Reusable Document / Book Page recognition for Debrailler. This source
-candidate contains the C++ document stages used by the iOS app, their Rust
-decoder, a safe Rust API and the Swift Core ML model adapter. It contains no
-weights, photographed pages, credentials, or training environment.
+Core Braille document recognition library for Debrailler: C++ page stages, Rust post-processing decoder, C ABI, safe Rust API, and Swift Core ML adapter.
 
-For the macOS and Linux decoder archives, C link example and Rust
-source crate, see [Decoder downloads](LIBRARIES.md).
+No model weights or private fixtures are committed here; see [models/README.md](models/README.md) for the pinned clean-room model catalog and [LIBRARIES.md](LIBRARIES.md) for prebuilt decoder archives.
 
-## Current Document reader
+## Architecture
 
-The API takes **upright, already rectified RGBA** pixels. A synchronous
-inference provider receives an RGB tile packed as 1024 × 1024 × 3 bytes and
-returns nine contiguous 256 × 256 probability planes in the agreed order:
-recto heat, verso heat, cell-center heat, then dots 1–6. On success, the
-reader returns Unicode Braille lines, cells and dot positions in the input
-raster. Page finding, camera guidance, braille-to-print translation, and sign
-recognition are not part of this Document API.
+The Document reader accepts **upright, rectified RGBA** pixels and calls a synchronous tile inference provider with packed `1024 × 1024 × 3` RGB tiles (`[0, 1]` FP32). Each call returns 9 contiguous `256 × 256` probability planes (recto, verso, center, dots 1–6), which the native pipeline decodes into Unicode Braille lines, cells, and dot coordinates.
 
-| Entry point | Runtime |
-| --- | --- |
-| [`braille_document::read_rgba`](core/braille-document/src/lib.rs) | Safe Rust API to the current native reader, supplied-model callback |
-| [`db_read_printed_oriented`](core/braille-ffi/include/braille_ffi.h) | C ABI for the current native reader, supplied-model callback |
-| [`DebraillerInference`](Sources/DebraillerInference) | Swift bridge and Core ML tile provider, caller-provided compiled Core ML model |
-| [`braille-infer` / `braille-py`](core/README.md) | Earlier standalone ONNX and Python implementation, not the current Document result |
+| Component | Entry point | Purpose |
+| --- | --- | --- |
+| Safe Rust API | [`braille_document::read_rgba`](core/braille-document/src/lib.rs) | Native Document reader with pluggable inference callback |
+| C ABI | [`db_read_printed_oriented`](core/braille-ffi/include/braille_ffi.h) | Static library linked by iOS and C/C++ consumers |
+| Swift Core ML adapter | [`DebraillerInference`](Sources/DebraillerInference) | Core ML tile runner and checkpoint/tensor contract checks |
+| Standalone ONNX / Python | [`braille-infer` / `braille-py`](core/README.md) | CPU ONNX (`tract`) runner and PyO3 bindings |
 
-The four output categories below stay distinct: nonempty recognition,
-successful empty recognition, prediction failure, invalid input. The Python
-wheel for the earlier reader is not a substitute for the current release
-baseline. See the [weight manifest](models/README.md) before obtaining,
-building, or distributing models.
+## Quick Start (Linux)
 
-## Linux checks
-
-Use Rust stable, a C++17 compiler, `pkg-config`, Python 3, and a system OpenCV 5
-development installation with `opencv5.pc`.
+Requires Rust stable (`1.94.1`), a C++17 compiler, `pkg-config`, Python 3.9+, and OpenCV 5 development headers (`opencv5.pc`).
 
 ```sh
+# Build and test native C++ stages
 ./Scripts/build-printed-linux.sh build/libdebrailler-printed.so --test
+
+# Run Rust workspace tests
 cd core
 cargo test --locked -p braille-core -p braille-ffi
 cargo test --release --locked -p braille-document
+
+# Run release-gate and packaging unit tests (from repo root)
+cd ..
+python3 -B -m unittest discover -s Tests -p 'test*.py'
 ```
 
-Set `DEBRAILLER_OFFLINE=1` for the native script and pass `--offline` to Cargo
-if the pinned dependencies are already cached. The tests use synthetic maps
-or programmatically generated images. Passing them verifies the source,
-settings, lifecycle and inference interface, not trained-model accuracy.
+Minimal Rust usage:
 
 ```rust
 use braille_document::{read_rgba, ReadOptions};
 
-// `provider` fills each output using your selected, independently verified model.
 let page = read_rgba(&rgba, width, height, ReadOptions::default(), provider, |_| {})?;
 println!("{}", page.text());
 ```
 
-The OpenCV dependency for the Rust example above is currently verified on
-Linux. The Swift Package is a source integration, not a prebuilt XCFramework:
-Apple consumers also need to link the OpenCV project, native sources, and the
-Rust archive described below.
+## iOS / Apple Integration
 
-## iOS / Apple integration
+Place `debrailler-core` alongside `debrailler-ios`. The Xcode project links `DebraillerInference`, compiles `native/printed/*.cpp` against pinned `opencv-spm 5.0.0`, and runs `Scripts/build-rust.sh` to build `braille-ffi` for iOS.
 
-The iOS candidate uses a sibling `debrailler-core` checkout. It links the
-`DebraillerInference` package product, compiles the core's C++ translation units
-with its pinned OpenCV Swift package, and invokes `Scripts/build-rust.sh` during
-its Xcode build. The script expects Xcode's `ARCHS`, `PLATFORM_NAME`,
-`CONFIGURATION`, and `DERIVED_FILE_DIR`. It compiles only `braille-ffi`, not the
-older ONNX backend. Install the appropriate rustup iOS targets before the Mac
-build. The app supplies its own compiled model URL; the adapter verifies its
-checkpoint identity and tensor contract.
+Check that app and core native settings match:
 
-`Scripts/check-app-contract.py PATH/TO/reader-settings.json` verifies that the
-app and core use identical native Document settings, while allowing app-only
-sign settings and a local package path. Freeze and pin the core revision
-before release. The Xcode build, linked notices, and physical-device read are
-separate release checks.
+```sh
+python3 Scripts/check-app-contract.py ../debrailler-ios/Sources/PageRectification/Resources/reader-settings.json
+```
 
-## License and provenance
+## License
 
-Debrailler-owned code is **AGPL-3.0-only**; see [LICENSE](LICENSE). Third-party
-work remains under its respective terms. See [Third-party notices](THIRD_PARTY_NOTICES.md).
-
-The selected native Document reader began as the source in the private
-research checkout at `fb3a076806d5e83047a11950a601e01addc7c611`. The current
-release candidate retains the Document settings and adds standalone Rust/Swift
-adapters and a native check that every tile probability is written. Historical
-research files and private fixtures are not part of this candidate.
+Debrailler-owned code is licensed under the **[MIT License](LICENSE)**. Trained clean-room model weights are licensed under **Apache-2.0** (see [models/README.md](models/README.md)). Third-party dependencies keep their respective licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

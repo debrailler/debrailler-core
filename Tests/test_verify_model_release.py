@@ -59,7 +59,7 @@ class ModelReleaseGateTests(unittest.TestCase):
             "checkpoint_sha256": record["checkpoint_sha256"],
             "artifact_sha256": entry["package_tree_sha256"] if fmt == "coreml" else entry["file_sha256"],
             "approved_surfaces": [scope], "approved_by": "Synthetic Fixture",
-            "decision_reference": "fixture-only", "license": "AGPL-3.0-only",
+            "decision_reference": "fixture-only", "license": "Apache-2.0",
             "corresponding_source": {"url": "https://example.test/src", "revision": "b" * 40,
                                      "rebuild_instructions": "https://example.test/rebuild",
                                      "third_party_notices": "https://example.test/notices"},

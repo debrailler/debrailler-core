@@ -25,8 +25,7 @@ class DownloadTests(unittest.TestCase):
         self.tool.parent.mkdir(parents=True)
         shutil.copyfile(Path(__file__).parents[1] / "tools/verify_model_release.py", self.tool)
         for n in ("MODEL-NOTICE.md", "HOWTO.md", "NOTICES.md", "TRAINING-INPUTS.md",
-                  "source/debrailler-research/research/debrailler_train/natural_export.py",
-                  "source/debrailler-research/research/debrailler_train/hybrid_export.py",
+                  "source/debrailler-research/debrailler_train/clean_export.py",
                   "source/requirements-mac-arm64.lock", "review/local_export.py"):
             self.write(n, b"synthetic source")
         settings = {"printed_model": {}, "natural_scene": {"models": {}}}
@@ -59,7 +58,7 @@ class DownloadTests(unittest.TestCase):
         self.source = dict(sha256=sha(self.archive.read_bytes()),url="https://example.invalid/source.zip",
                            rebuild_instructions="https://example.invalid/build",third_party_notices="https://example.invalid/credits")
         self.result = dict(schema_version=1, surface="downloads", decision="approved", approved_by="synthetic only",
-                           decision_reference="synthetic", license="AGPL-3.0-only", models=approvals,
+                           decision_reference="synthetic", license="Apache-2.0", models=approvals,
                            corresponding_source=self.source)
 
     def write(self, name, value):
@@ -128,7 +127,7 @@ class DownloadTests(unittest.TestCase):
     def test_wrong_notice_and_decision(self):
         self.result["license"]="other"
         self.cli()
-        self.result["license"]="AGPL-3.0-only"
+        self.result["license"]="Apache-2.0"
         self.result["decision"]="pending"
         self.cli()
 

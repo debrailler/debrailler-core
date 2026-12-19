@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: MIT
 """Test and package the standalone decoder. Never fetch or stage model assets."""
 import hashlib
 import os

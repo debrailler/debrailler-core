@@ -296,8 +296,7 @@ def check_source_archive(root, archive, expected):
         inventory[name] = sha256(digest, "source member")
     if not {"MODEL-NOTICE.md", "HOWTO.md", "NOTICES.md", "TRAINING-INPUTS.md",
             "source/debrailler-core/models/manifest.json",
-            "source/debrailler-research/research/debrailler_train/natural_export.py",
-            "source/debrailler-research/research/debrailler_train/hybrid_export.py",
+            "source/debrailler-research/debrailler_train/clean_export.py",
             "source/requirements-mac-arm64.lock", "review/local_export.py"} <= inventory.keys():
         raise GateError("incomplete corresponding source")
     if len({name.casefold() for name in inventory}) != len(inventory):
@@ -329,8 +328,8 @@ def check_downloads(args):
                             "license", "models", "corresponding_source"), "downloads decision")
     if (type(decision["schema_version"]) is not int or decision["schema_version"] != 1
             or decision["decision"] != "approved" or decision["surface"] != "downloads"
-            or decision["license"] != "AGPL-3.0-only"):
-        raise GateError("expected one AGPL-3.0-only downloads approval")
+            or decision["license"] not in {"Apache-2.0", "MIT"}):
+        raise GateError("expected one Apache-2.0 or MIT downloads approval")
     for field in ("approved_by", "decision_reference"):
         if not isinstance(decision[field], str) or not decision[field].strip():
             raise GateError(f"missing {field}")

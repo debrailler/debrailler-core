@@ -7,7 +7,7 @@ default-members = ["braille-core", "braille-infer", "braille-py", "braille-ffi"]
 version = "0.1.0"
 edition = "2024"
 publish = false
-license = "AGPL-3.0-only"
+license = "MIT"
 
 [profile.release]
 opt-level = 3
