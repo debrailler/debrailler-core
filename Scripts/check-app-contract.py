@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: MIT
 """Compare the release candidate's frozen/native settings with the app copy."""
 import argparse
 import json

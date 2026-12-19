@@ -99,6 +99,11 @@ licenses/rust-ios/unicode-ident-1.0.27/LICENSE-UNICODE
 licenses/rust-ios/zmij-1.0.23/LICENSE-MIT
 models/README.md
 models/manifest.json
+models/receipts/factorized.coreml.json
+models/receipts/hybrid.coreml.json
+models/receipts/printed.coreml.json
+models/receipts/printed.cpu_onnx.json
+models/receipts/stage1.coreml.json
 native/printed/binding.cpp
 native/printed/dedup.cpp
 native/printed/document.hpp

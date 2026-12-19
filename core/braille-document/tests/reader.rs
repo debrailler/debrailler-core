@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: MIT
 
 use braille_document::{Orientation, PROBABILITIES, RGB_BYTES, ReadError, ReadOptions, read_rgba};
 

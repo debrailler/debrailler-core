@@ -5,7 +5,7 @@ build-backend = "maturin"
 [project]
 name = "braille-py"
 version = "0.1.0"
-license = "AGPL-3.0-only"
+license = "MIT"
 requires-python = ">=3.13"
 description = "Python bindings for the earlier Debrailler ONNX reader."
 

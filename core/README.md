@@ -1,16 +1,11 @@
-# Rust workspace
+# Rust Workspace
 
-- `braille-core`: probability-map decoder, grouping, and Unicode Braille.
-- `braille-ffi`: C ABI used by the iOS Document reader. The library decodes and
-  validates the maps; the C++ Document stages are in `../native/printed`.
-- `braille-document`: safe Rust API to those same C++ stages, with pluggable
-  tile inference. Run its Linux test with OpenCV 5 development libraries.
-- `braille-infer` and `braille-py`: earlier ONNX pipeline and its PyO3 wrapper.
-  They accept explicitly supplied models and are retained for comparisons.
-  They do **not** implement the current Document recipe.
+- `braille-core`: Heatmap peak detection, grid/lattice decoding, and Unicode Braille assembly.
+- `braille-ffi`: C ABI static library used by iOS and C/C++ consumers.
+- `braille-document`: Safe Rust wrapper over `../native/printed` with a pluggable tile inference callback (requires OpenCV 5 dev headers on Linux).
+- `braille-infer` / `braille-py`: Standalone CPU ONNX (`tract`) runner and PyO3 Python bindings.
 
-Each release must name its pipeline and pin its exact model assets. No older
-ONNX export is substituted for a current model.
+## Tests
 
 ```sh
 cargo test --locked -p braille-core -p braille-ffi

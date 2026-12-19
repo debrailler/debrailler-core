@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: MIT
 import CBraille
 
 /// Clockwise turns of the reviewed image. Auto considers only upright and upside down.

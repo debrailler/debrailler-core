@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: MIT
 """Protect the decoder source boundary without compiling Rust or loading models."""
 from pathlib import Path
 import runpy

@@ -1,66 +1,85 @@
 {
   "schema_version": 1,
-  "frozen_research_revision": "fb3a076806d5e83047a11950a601e01addc7c611",
+  "frozen_research_revision": "87110866eeae17c1b695a5e7afde35c691af2e12",
   "models": {
     "printed": {
-      "checkpoint_sha256": "1f3775c5c2845edab3d5218583356f84fb7784c974f73777299945c05cf12d7f",
-      "checkpoint_run": "hybrid-phase4/sparse-sites/reader.pt",
-      "lineage": "YOLO11s-light v1 encoder/FPN; hybrid v1, tail blend and sparse training on Angelina/DSBI.",
+      "checkpoint_sha256": "f8a56bcd0d4ef5892cea808b06db75bd57ed46a41b12826dbd4ba98b1c42d057",
+      "checkpoint_run": "data/clean-retrain/printed/reader.pt",
+      "lineage": "CleanHybridReader(MobileNetV4-Conv-Medium, Apache-2.0 timm ImageNet init); dense stride-4 + sparse-site training on AngelinaDataset (CC-BY-4.0) and DSBI.",
       "coreml": {
-        "path": "hybrid-phase4/sparse-sites/HybridBraille.mlpackage",
-        "package_tree_sha256": "bc08cd95684769e9f8d401be6a09e0d064c692285d03c72b25ab3810781c7a1f",
+        "path": "HybridBraille.mlpackage",
+        "package_tree_sha256": "bc2be2dc9d1a14f57a3130c999ebee791e8ba2f3ad30bf49d466ceefd42314c1",
         "files_sha256": {
-          "Data/com.apple.CoreML/model.mlmodel": "29a0ba6d0d5477c8c244ac722502cdb8e778553961c5fafaf3bdf69c82d8b55d",
-          "Data/com.apple.CoreML/weights/weight.bin": "1d40eee65908015c50b8f1878270ce7ea7be3b2e44f5c368a6f06c72db5ed5ba",
-          "Manifest.json": "b1e77b940e54b34cb1c6f0b7b311efbecb4e3755585ee13832ad350bc5994c88"
+          "Data/com.apple.CoreML/model.mlmodel": "16c0f689d57e669ae7d84b5f525470eae0dfcf87929fab705b528b1f1b9c09a3",
+          "Data/com.apple.CoreML/weights/weight.bin": "2228838e6fd3e0e32bd17f52def0f2185f7def62182e5c4e86bba9f2176318a2",
+          "Manifest.json": "581c14cec8da5b9b4a4376f9b8a5f78c9201b5124464a22ccb309f91a569751b"
         },
-        "approval_receipt": null
+        "approval_receipt": {
+          "path": "receipts/printed.coreml.json",
+          "sha256": "dfe97c332ff5b3cc43b17290a2c9fb508b5404e2d1ee3ff0015de9a737558ab5"
+        }
       },
-      "cpu_onnx": null
+      "cpu_onnx": {
+        "path": "HybridBraille.onnx",
+        "file_sha256": "34db59d3df500d3c0201cad1ae73ebcb6d8c76ff4fff040fca85131cf0cf2d68",
+        "approval_receipt": {
+          "path": "receipts/printed.cpu_onnx.json",
+          "sha256": "7b6d83a8172b65882d5ea78f2bef3ea31e06aad22495b398e7aba3e5623929f6"
+        }
+      }
     },
     "stage1": {
-      "checkpoint_sha256": "1947e2e2b2978f3ebcfd1be46d41a4269f90d51c2f4e10a15dff2759c679abb2",
-      "checkpoint_run": "natural-scene-clean/v2/stage1/s1v2_s_960/best.pt",
-      "lineage": "Direct Ultralytics YOLO11s COCO initialization; Roboflow and Commons, plus hard negatives.",
+      "checkpoint_sha256": "93c7c43f8fda0f11f50002fee20065d17a71d61862d675452085a5bef07f29de",
+      "checkpoint_run": "data/clean-retrain/stage1/s1_rtmdet_s_960_cool/best.pt",
+      "lineage": "CleanRTMDetS(nc=1, Apache-2.0 OpenMMLab RTMDet-s COCO init); natural-scene Roboflow (CC-BY-4.0) and Wikimedia Commons plus copy-paste and hard negatives.",
       "coreml": {
-        "path": "natural-scene-clean/v3/coreml/NaturalStage1.mlpackage",
-        "package_tree_sha256": "22c9ee357ec1d802481511a49b43ce21b5afbad977459770c79fbe0817545b7f",
+        "path": "NaturalStage1.mlpackage",
+        "package_tree_sha256": "4e78e1d62ea88fcc2891ef70201872fc6027c225ca1a3c36a94b6b09acf6a0c8",
         "files_sha256": {
-          "Data/com.apple.CoreML/model.mlmodel": "0bf4648907a079a282d57eb8f45ac17c010a687446eaa9848e10751c815609d2",
-          "Data/com.apple.CoreML/weights/weight.bin": "d970183cbcf5eb3c96a643341ea0ec7f522330b9d06eff81ab1f0c0fcfb2404e",
-          "Manifest.json": "704dc969ae2d815397d75f9fdc6ce5159ebce44d4f0b64829829db50a4f78301"
+          "Data/com.apple.CoreML/model.mlmodel": "3adcfb41e0107690498c061cedd1a69a50cbdb5c6ef34b28105a05304fac01fe",
+          "Data/com.apple.CoreML/weights/weight.bin": "c082d4af16c0dc184a76b952b6888c4aaaeefbe1815ff81f007532ce27051e95",
+          "Manifest.json": "a48f62e441d370c3c3e326fc3490085c54c0074748f0ef4e0f58cac1cf88ac07"
         },
-        "approval_receipt": null
+        "approval_receipt": {
+          "path": "receipts/stage1.coreml.json",
+          "sha256": "1ad1f8cb211de4b45e4a2693dbb306866e9b27d84bac712133861e168156ef3a"
+        }
       }
     },
     "factorized": {
-      "checkpoint_sha256": "b50a79fe8b99b0e7edb91f34ff8e679b981bc8340b9ca5003eefb4d321793c79",
-      "checkpoint_run": "natural-scene-clean/v3/stage2/clean_factorized_v3/best.pt",
-      "lineage": "YOLO11s-light v1 initialization; Roboflow, Commons, Angelina/DSBI replay and hard negatives.",
+      "checkpoint_sha256": "a2efb42dfbd14ef0b787a01aab99edff6d0394726a3299048ae59ffa7cd5b707",
+      "checkpoint_run": "data/clean-retrain/stage2/clean_factorized_rtmdet/best.pt",
+      "lineage": "CleanRTMDetS(nc=7, Apache-2.0 OpenMMLab RTMDet-s -> clean Braille cell pretrain); Roboflow (CC-BY-4.0), Wikimedia Commons, Angelina/DSBI replay and hard negatives.",
       "coreml": {
-        "path": "natural-scene-clean/v3/coreml/NaturalStage2Factorized.mlpackage",
-        "package_tree_sha256": "9c843dff6a05eb8269fa4c94ada235bb8e679c53a680afb4517d083ce47f90d4",
+        "path": "NaturalStage2Factorized.mlpackage",
+        "package_tree_sha256": "edf6be7c72efafe3c94ec1c89d264df8f6e3be20bb0e3a8107da2b1711810612",
         "files_sha256": {
-          "Data/com.apple.CoreML/model.mlmodel": "07e554310735913fbd58912ceea8d4cfa8d5f5bb010165ffd1b4a60c99f0257e",
-          "Data/com.apple.CoreML/weights/weight.bin": "5b221ad4230e5fd5174f6cced7036be9c7500498fa08a4332379781d022ae2d2",
-          "Manifest.json": "d15e69c4248726076e5e3736427e0fc79f9088ff83788d7db7e5628b00d1b237"
+          "Data/com.apple.CoreML/model.mlmodel": "025455595c9d91a4887de9a8ad932a622784826b76778b29b212ca687839785c",
+          "Data/com.apple.CoreML/weights/weight.bin": "31a022208a6bf44132ecf1dacbc40acd805f758e4f31608e9d4d8799152d0037",
+          "Manifest.json": "17c8d2168963f24c4032113fee716ee8068065380980ea4b49b95e1d2a66618f"
         },
-        "approval_receipt": null
+        "approval_receipt": {
+          "path": "receipts/factorized.coreml.json",
+          "sha256": "058357781757f5ddcbf7e3d2e61a3c48d64856df0423c2f4652a0d08d44dd32e"
+        }
       }
     },
     "hybrid": {
-      "checkpoint_sha256": "b73eaa841b359e831d91a69285cf75512eebc12259db17c9b707cffe64b89505",
-      "checkpoint_run": "natural-scene-clean/v2/stage2/clean_hybrid_v2/best.pt",
-      "lineage": "Warm-start from the sparse-sites document weights; Roboflow, Commons, Angelina/DSBI replay and hard negatives.",
+      "checkpoint_sha256": "0439d9c91b9a79bd67f7e76e1320bb89b83f97eab3ace8f12652a31ebcf17b86",
+      "checkpoint_run": "data/clean-retrain/stage2/clean_hybrid/best.pt",
+      "lineage": "CleanHybridReader(MobileNetV4-Conv-Medium, warm-started from clean printed checkpoint, Apache-2.0); Roboflow (CC-BY-4.0), Wikimedia Commons, Angelina/DSBI replay and hard negatives.",
       "coreml": {
-        "path": "natural-scene-clean/v3/coreml/NaturalStage2Hybrid.mlpackage",
-        "package_tree_sha256": "f20799b25d117dd1047dda94177165bff4eb9d0e05c454398bb013bca02d9bd9",
+        "path": "NaturalStage2Hybrid.mlpackage",
+        "package_tree_sha256": "0dedc5e44047bc19ab79dc1c2bc258ff61d5d69c35b3caa740ffea2eae25cc81",
         "files_sha256": {
-          "Data/com.apple.CoreML/model.mlmodel": "59f8bd1aed937c2d1508f6dac1edc5cdf6cd25984640f91341432f4755121485",
-          "Data/com.apple.CoreML/weights/weight.bin": "4d8b70b632eb3881ad1fb97d5cf7f4404b10dc03b55914e8b4aa6976890616aa",
-          "Manifest.json": "5ea381e80830e708d3afab94c25057ebb7f78a3ded08c8ab1ea3972e30dfb30d"
+          "Data/com.apple.CoreML/model.mlmodel": "5b84ea9fd10cf934ac0bca282692489c13df3b30e2fa80f24cdafe64bd5c7ae0",
+          "Data/com.apple.CoreML/weights/weight.bin": "9b03c87c38699f77116291f5f3b481aea5432147e97165ced877ea081154dd54",
+          "Manifest.json": "0c88d9c83d5cdc33cfc81e5e9c7db6712e83df98c2e7852f36aea86eccaead7a"
         },
-        "approval_receipt": null
+        "approval_receipt": {
+          "path": "receipts/hybrid.coreml.json",
+          "sha256": "2ca81105ab4524d56ea8f118e3adf8d92cf683b5130ef58135b9b8b27bed8b08"
+        }
       }
     }
   }
