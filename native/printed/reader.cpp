@@ -236,23 +236,74 @@ Page decode(const Maps &maps, const Frame &frame, bool single, const Document &d
     deduplicateAndAlign(page, maps, frame, single, doc);
     return page;
 }
-PatternOdds halfTurnOdds(const cv::FileNode &counts) {
+static int halfTurnMask(int mask) {
     // A physical half-turn exchanges dots 1<->6, 2<->5 and 3<->4.
+    int turned = 0;
+    for (int bit = 0; bit < 6; ++bit)
+        turned |= ((mask >> bit) & 1) << (5 - bit);
+    return turned;
+}
+
+static bool isDigitPattern(int mask) {
+    // Standard six-dot digits a-j (1-9, 0): ⠁⠃⠉⠙⠑⠋⠛⠓⠊⠚.
+    switch (mask) {
+    case 1:
+    case 3:
+    case 9:
+    case 10:
+    case 11:
+    case 17:
+    case 19:
+    case 25:
+    case 26:
+    case 27:
+        return true;
+    default:
+        return false;
+    }
+}
+
+PatternOdds halfTurnOdds(const cv::FileNode &counts) {
     // The column mirror used for lighting selection has a different permutation.
     PatternOdds odds;
     for (int mask = 0; mask < 64; ++mask) {
-        int turned = 0;
-        for (int bit = 0; bit < 6; ++bit)
-            turned |= ((mask >> bit) & 1) << (5 - bit);
+        int turned = halfTurnMask(mask);
         odds[mask] = std::log((double(counts[mask]) + 1) / (double(counts[turned]) + 1));
     }
     return odds;
 }
 
+// Antisymmetric bigram weight for the universal numeric prefix (⠼ + digit) vs.
+// its 180-degree rotated twin (turned digit + ⠏). Prevents lower-cell math
+// indicators from fooling the prose unigram prior into inverting math pages.
+static constexpr int numericSignMask = 60;
+static constexpr int turnedNumericSignMask = 15;
+static constexpr double numericPrefixOdds = 3.5;
+
 static double orientationEvidence(const Page &page, const PatternOdds &odds) {
     double sum = 0;
-    for (const auto &cell : page.cells)
+    struct SlotCell {
+        int row, col, pattern;
+    };
+    std::vector<SlotCell> ordered;
+    ordered.reserve(page.cells.size());
+    for (const auto &cell : page.cells) {
         sum += odds.at(cell.pattern);
+        ordered.push_back({cell.slot.second, cell.slot.first, cell.pattern});
+    }
+    std::sort(ordered.begin(), ordered.end(), [](const SlotCell &a, const SlotCell &b) {
+        return std::tie(a.row, a.col) < std::tie(b.row, b.col);
+    });
+    for (size_t i = 1; i < ordered.size(); ++i) {
+        const auto &a = ordered[i - 1];
+        const auto &b = ordered[i];
+        if (a.row != b.row || b.col != a.col + 1)
+            continue;
+        if (a.pattern == numericSignMask && isDigitPattern(b.pattern))
+            sum += numericPrefixOdds;
+        else if (b.pattern == turnedNumericSignMask && isDigitPattern(halfTurnMask(a.pattern)))
+            sum -= numericPrefixOdds;
+    }
     return sum;
 }
 
