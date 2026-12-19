@@ -4,7 +4,7 @@
   "model_id": "stage1",
   "format": "coreml",
   "checkpoint_sha256": "93c7c43f8fda0f11f50002fee20065d17a71d61862d675452085a5bef07f29de",
-  "artifact_sha256": "8ddcf495807641b15bb5043e5c25a84ff945f0ad0334f44c9c4db7f78e007b32",
+  "artifact_sha256": "4e78e1d62ea88fcc2891ef70201872fc6027c225ca1a3c36a94b6b09acf6a0c8",
   "approved_surfaces": [
     "ios"
   ],
@@ -13,7 +13,7 @@
   "license": "Apache-2.0",
   "corresponding_source": {
     "url": "https://github.com/debrailler/debrailler-research",
-    "revision": "194bc645a339b10ad2e59ea4dd0054e15a95dc8c",
+    "revision": "87110866eeae17c1b695a5e7afde35c691af2e12",
     "rebuild_instructions": "https://github.com/debrailler/debrailler-research/blob/feat/clean-yolo/docs/TRAINING.md",
     "third_party_notices": "https://github.com/debrailler/debrailler-core/blob/feat/clean-yolo/THIRD_PARTY_NOTICES.md"
   }

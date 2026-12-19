@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "frozen_research_revision": "194bc645a339b10ad2e59ea4dd0054e15a95dc8c",
+  "frozen_research_revision": "87110866eeae17c1b695a5e7afde35c691af2e12",
   "models": {
     "printed": {
       "checkpoint_sha256": "f8a56bcd0d4ef5892cea808b06db75bd57ed46a41b12826dbd4ba98b1c42d057",
@@ -16,7 +16,7 @@
         },
         "approval_receipt": {
           "path": "receipts/printed.coreml.json",
-          "sha256": "1c39ebf1bfacf4b55e7afa99dd0fb294a1ad039eab2996acf6bb0f1441d266e3"
+          "sha256": "dfe97c332ff5b3cc43b17290a2c9fb508b5404e2d1ee3ff0015de9a737558ab5"
         }
       },
       "cpu_onnx": {
@@ -24,7 +24,7 @@
         "file_sha256": "34db59d3df500d3c0201cad1ae73ebcb6d8c76ff4fff040fca85131cf0cf2d68",
         "approval_receipt": {
           "path": "receipts/printed.cpu_onnx.json",
-          "sha256": "ad757287fb8ddc355f1cc344c509d1164979711c17188a15e5c64b95d35a5c4d"
+          "sha256": "7b6d83a8172b65882d5ea78f2bef3ea31e06aad22495b398e7aba3e5623929f6"
         }
       }
     },
@@ -34,15 +34,15 @@
       "lineage": "CleanRTMDetS(nc=1, Apache-2.0 OpenMMLab RTMDet-s COCO init); natural-scene Roboflow (CC-BY-4.0) and Wikimedia Commons plus copy-paste and hard negatives.",
       "coreml": {
         "path": "NaturalStage1.mlpackage",
-        "package_tree_sha256": "8ddcf495807641b15bb5043e5c25a84ff945f0ad0334f44c9c4db7f78e007b32",
+        "package_tree_sha256": "4e78e1d62ea88fcc2891ef70201872fc6027c225ca1a3c36a94b6b09acf6a0c8",
         "files_sha256": {
-          "Data/com.apple.CoreML/model.mlmodel": "337560f665898a916f771eea52221142b04ff5732c3ba92b05416055d68609f8",
+          "Data/com.apple.CoreML/model.mlmodel": "3adcfb41e0107690498c061cedd1a69a50cbdb5c6ef34b28105a05304fac01fe",
           "Data/com.apple.CoreML/weights/weight.bin": "c082d4af16c0dc184a76b952b6888c4aaaeefbe1815ff81f007532ce27051e95",
-          "Manifest.json": "49d000bdd6e31291b82dcc2ad28221d16602de2ac411d9e610983c9057d08569"
+          "Manifest.json": "a48f62e441d370c3c3e326fc3490085c54c0074748f0ef4e0f58cac1cf88ac07"
         },
         "approval_receipt": {
           "path": "receipts/stage1.coreml.json",
-          "sha256": "cb36e2410f68ec3f1cdf5319aa94fbd7f0b4cc0095ed1d3f4e6dd90bab8fa208"
+          "sha256": "1ad1f8cb211de4b45e4a2693dbb306866e9b27d84bac712133861e168156ef3a"
         }
       }
     },
@@ -52,15 +52,15 @@
       "lineage": "CleanRTMDetS(nc=7, Apache-2.0 OpenMMLab RTMDet-s -> clean Braille cell pretrain); Roboflow (CC-BY-4.0), Wikimedia Commons, Angelina/DSBI replay and hard negatives.",
       "coreml": {
         "path": "NaturalStage2Factorized.mlpackage",
-        "package_tree_sha256": "d1358e005bb2b053d24c96c2eb40cee2647cdf4bb7c13274f31ab2583f3c4036",
+        "package_tree_sha256": "edf6be7c72efafe3c94ec1c89d264df8f6e3be20bb0e3a8107da2b1711810612",
         "files_sha256": {
-          "Data/com.apple.CoreML/model.mlmodel": "0cc15b7da0bae0474aec907b33721009fbc51a4ca40bb5cc18e25894716c06ed",
+          "Data/com.apple.CoreML/model.mlmodel": "025455595c9d91a4887de9a8ad932a622784826b76778b29b212ca687839785c",
           "Data/com.apple.CoreML/weights/weight.bin": "31a022208a6bf44132ecf1dacbc40acd805f758e4f31608e9d4d8799152d0037",
-          "Manifest.json": "f1133c426ba003c3d1471f8b08a00e14ba835288a11c92c42cdee67ec3346f6c"
+          "Manifest.json": "17c8d2168963f24c4032113fee716ee8068065380980ea4b49b95e1d2a66618f"
         },
         "approval_receipt": {
           "path": "receipts/factorized.coreml.json",
-          "sha256": "c01e59079616216e3f97ddb25ed76c6b80521d04a56faa62395679fbd9f167b2"
+          "sha256": "058357781757f5ddcbf7e3d2e61a3c48d64856df0423c2f4652a0d08d44dd32e"
         }
       }
     },
@@ -78,7 +78,7 @@
         },
         "approval_receipt": {
           "path": "receipts/hybrid.coreml.json",
-          "sha256": "34379089ae04080b3d9f8924314faa17305ac4b55dbdc2de961770c641fa9192"
+          "sha256": "2ca81105ab4524d56ea8f118e3adf8d92cf683b5130ef58135b9b8b27bed8b08"
         }
       }
     }
