@@ -13,22 +13,23 @@ ROOT = Path(__file__).resolve().parents[1]
 CRATES_IO = "registry+https://github.com/rust-lang/crates.io-index"
 NOTICE = re.compile(r"(?:^|[ ._-])(?:unlicen[cs]e|licen[cs]e|copyright|notice|copying|authors|patents)", re.I)
 
-# Review texts once per license combination, independent of crate versions.
-# A changed copyright line, additional NOTICE or new license needs review.
-MIT = {"LICENSE-MIT": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"}
-DUAL = {**MIT, "LICENSE-APACHE": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"}
-REVIEWED = {
-    "MIT": MIT,
-    "MIT OR Apache-2.0": DUAL,
-    "(MIT OR Apache-2.0) AND Unicode-3.0": {
-        **DUAL, "LICENSE-UNICODE": "f7db81051789b729fea528a63ec4c938fdcb93d9d61d97dc8cc2e9df6d47f2a1",
-    },
-    "Unlicense OR MIT": {
-        "COPYING": "01c266bced4a434da0051174d6bee16a4c82cf634e2679b6155d40d75012390f",
-        "LICENSE-MIT": "0f96a83840e146e43c0ec96a22ec1f392e0680e6c1226e6f3ba87e0740af850f",
-        "UNLICENSE": "7e12e5df4bae12cb21581ba157ced20e1986a0508dd10d0e8a4ab9a4cf94e85c",
-    },
+# Cargo's declared expression determines which upstream files must be present.
+REQUIRED = {
+    "MIT": {"LICENSE-MIT"},
+    "MIT OR Apache-2.0": {"LICENSE-MIT", "LICENSE-APACHE"},
+    "(MIT OR Apache-2.0) AND Unicode-3.0": {"LICENSE-MIT", "LICENSE-APACHE", "LICENSE-UNICODE"},
+    "Unlicense OR MIT": {"LICENSE-MIT", "UNLICENSE", "COPYING"},
 }
+# One fingerprint per complete set of terms, independent of attribution and wrapping.
+TERMS = {
+    "LICENSE-MIT": "fe2a9817987f862eaced948f0468c7f51d2fedfc48c5c505b246a49a3870e9a5",
+    "LICENSE-APACHE": "59d8f0ba87ad9a2f1a431123c8d16646e5b89ba53653e818f16d136d77263c99",
+    "LICENSE-UNICODE": "5c5512ba03776ada54bf42f20e2310191338dc5ee895b2042be9a4105b5c6998",
+    "UNLICENSE": "2069c208cba553e43cd0b730df8a0c10bf1b1101b96f661e2f1307c73b9722e3",
+    "COPYING": "7e7a2c785f3db52a3daf64a62b76b09b940355e4fe1b7f7092f473b7663416b1",
+}
+COPYRIGHT = re.compile(r"Copyright (?:\(c\) |© )?\d{4}\S* .+", re.I)
+SUPPLEMENTARY = re.compile(r"(?:third[ _-]party[ _-])?(?:notices?|copyrights?|authors)(?:\.(?:txt|md|rst))?", re.I)
 
 
 def require(condition, message):
@@ -50,16 +51,39 @@ def read_notice(path):
     return path.read_bytes()
 
 
+def check_terms(crate, expression, name, text):
+    # Only normalize for comparison. The archive gets the original bytes.
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    if name == "LICENSE-MIT" and lines[0] in {"MIT License", "The MIT License (MIT)"}:
+        lines.pop(0)
+    terms = [line for line in lines if not COPYRIGHT.fullmatch(line)]
+    # These two upstream texts require attribution in the file. Other MIT
+    # dependencies ship only the terms, without a separate copyright line.
+    if name == "LICENSE-UNICODE" or (name == "LICENSE-MIT" and expression == "Unlicense OR MIT"):
+        require(len(terms) < len(lines), f"Missing copyright in {crate}/{name}")
+    normalized = " ".join(word for line in terms for word in line.split())
+    require(sha(normalized.encode()) == TERMS[name], f"Review license terms in {crate}/{name}")
+
+
 def crate_notices(package):
     crate = f"{package['name']}-{package['version']}"
-    expected = REVIEWED.get(package["license"])
-    require(package["source"] == CRATES_IO and expected and not package["license_file"],
+    required = REQUIRED.get(package["license"])
+    require(package["source"] == CRATES_IO and required and not package["license_file"],
             f"Review source and license for {crate}: {package['license']}")
     root = Path(package["manifest_path"]).parent
     files = {path.relative_to(root).as_posix(): read_notice(path)
              for path in root.rglob("*") if NOTICE.search(path.name)}
-    require({name: sha(data) for name, data in files.items()} == expected,
-            f"Review notice files and contents for {crate}: {sorted(files)}")
+    require(required <= files.keys(), f"Missing notices for {crate}: {sorted(required - files.keys())}")
+    for name, data in files.items():
+        try:
+            text = data.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            raise SystemExit(f"Review non-UTF-8 notice in {crate}/{name}") from None
+        require(text.strip() and "\0" not in text, f"Empty or binary notice in {crate}/{name}")
+        if name in required:
+            check_terms(crate, package["license"], name, text)
+        else:
+            require(SUPPLEMENTARY.fullmatch(Path(name).name), f"Review additional terms in {crate}/{name}")
     return {f"licenses/rust-ios/{crate}/{name}": data for name, data in files.items()}
 
 

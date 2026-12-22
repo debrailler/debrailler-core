@@ -3,7 +3,7 @@
 Debrailler Core is [MIT licensed](LICENSE). Decoder archives include the resolved Rust dependencies in `cargo-tree.txt` and their original notices in `licenses/`. The [build instructions](https://github.com/debrailler/debrailler-core/blob/main/LIBRARIES.md) explain how to generate the same notices for iOS.
 
 - Rust dependencies include Serde, serde_json and their supporting crates. See `core/Cargo.lock` for exact sources, including optional tract and PyO3 dependencies. The [Rust standard library](https://github.com/rust-lang/rust) has separate notices.
-- The full reader also uses [OpenCV](https://github.com/opencv/opencv/blob/5.0.0/LICENSE) via the system installation or [opencv-spm](https://github.com/yeatse/opencv-spm/releases/tag/5.0.0) on iOS. Retain the applicable Apache-2.0 notices, including Arm Limited’s KleidiCV where linked. Check each app or wheel against its own linked components.
+- The full reader uses [OpenCV](https://github.com/opencv/opencv) from the system or [opencv-spm](https://github.com/yeatse/opencv-spm) on iOS. The [iOS package lock](https://github.com/debrailler/debrailler-ios/blob/main/Debrailler.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved) records the exact revision. Retain the applicable [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) notices, including Arm Limited’s KleidiCV where linked. Check each app or wheel against its own linked components.
 
 ## Models and training data
 

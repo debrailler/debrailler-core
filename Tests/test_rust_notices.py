@@ -23,18 +23,49 @@ class RustNoticeTests(unittest.TestCase):
                             license_file=None, source=notices.CRATES_IO,
                             manifest_path=str(self.root / "Cargo.toml"))
         self.license = self.root / "LICENSE-MIT"
-        self.original = b"Sample copyright\r\n"
+        self.original = (notices.ROOT / "LICENSE").read_bytes()
         self.license.write_bytes(self.original)
-        reviewed = {"LICENSE-MIT": notices.sha(self.original)}
-        patcher = patch.dict(notices.REVIEWED, {"MIT": reviewed})
-        patcher.start()
-        self.addCleanup(patcher.stop)
 
     def test_bump_preserves_original_bytes_without_version_inventory(self):
         for version in ("1.0.0", "1.1.0-rc.1+build"):
             self.package["version"] = version
             self.assertEqual(notices.crate_notices(self.package),
                              {f"licenses/rust-ios/example-{version}/LICENSE-MIT": self.original})
+
+    def test_attribution_updates_and_new_notices_keep_exact_upstream_bytes(self):
+        terms = self.original[self.original.index(b"Permission is hereby granted"):]
+        for holder in (b"2024 Original Author", b"2024-2026 New Holder"):
+            text = b"MIT License\r\n\r\nCopyright (c) " + holder + b"\r\n\r\n" + terms.replace(b"\n", b"\r\n")
+            self.license.write_bytes(text)
+            (self.root / "NOTICE").write_bytes(b"Upstream credits\r\n")
+            (self.root / "COPYRIGHT.txt").write_bytes(holder)
+            files = notices.crate_notices(self.package)
+            prefix = "licenses/rust-ios/example-1.0.0/"
+            self.assertEqual(files, {prefix + "LICENSE-MIT": text, prefix + "NOTICE": b"Upstream credits\r\n",
+                                     prefix + "COPYRIGHT.txt": holder})
+
+    def test_incomplete_incompatible_or_extra_terms_block(self):
+        for text in (self.original[:-20], self.original.replace(b"free of charge", b"for a fee"),
+                     self.original + b"\nOnly for non-commercial use\n", b"Apache License Version 2.0"):
+            self.license.write_bytes(text)
+            with self.assertRaises(SystemExit):
+                notices.crate_notices(self.package)
+
+    def test_supplementary_notice_cannot_replace_a_required_text(self):
+        notice = self.root / "NOTICE"
+        notice.write_bytes(self.original)
+        for expression in ("MIT OR Apache-2.0", "(MIT OR Apache-2.0) AND Unicode-3.0", "Unlicense OR MIT"):
+            with self.subTest(expression=expression), self.assertRaises(SystemExit):
+                notices.crate_notices({**self.package, "license": expression})
+        for payload in (b" ", b"\x00", b"\xff"):
+            notice.write_bytes(payload)
+            with self.assertRaises(SystemExit):
+                notices.crate_notices(self.package)
+
+    def test_required_attribution_cannot_disappear(self):
+        terms = self.original[self.original.index(b"Permission is hereby granted"):].decode()
+        with self.assertRaisesRegex(SystemExit, "Missing copyright"):
+            notices.check_terms("example", "Unlicense OR MIT", "LICENSE-MIT", terms)
 
     def test_missing_modified_or_linked_text_blocks(self):
         self.license.write_bytes(b"Changed copyright")
@@ -54,7 +85,7 @@ class RustNoticeTests(unittest.TestCase):
                        dict(license_file="custom.txt"), dict(source=None)):
             with self.subTest(change=change), self.assertRaises(SystemExit):
                 notices.crate_notices({**self.package, **change})
-        for name in ("NOTICE", "COPYRIGHT", "COPYING", "UNLICENSE", "vendor/License.txt"):
+        for name in ("PATENTS", "COPYING", "UNLICENSE", "LICENSE-GPL", "vendor/License.txt"):
             extra = self.root / name
             extra.parent.mkdir(exist_ok=True)
             extra.write_text("Another notice")
