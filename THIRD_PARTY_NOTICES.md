@@ -1,32 +1,14 @@
-# Third-Party Notices
+# Third-party notices
 
-Debrailler Core code is licensed under [MIT](LICENSE). Upstream dependencies, pretrained model architectures, and training datasets retain their original licenses and notices.
+Debrailler Core is [MIT licensed](LICENSE). Decoder archives include the resolved Rust dependencies in `cargo-tree.txt` and their original notices in `licenses/`. The [build instructions](https://github.com/debrailler/debrailler-core/blob/main/LIBRARIES.md) explain how to generate the same notices for iOS.
 
-## Runtime & Build Dependencies
+- Rust dependencies include Serde, serde_json and their supporting crates. See `core/Cargo.lock` for exact sources, including optional tract and PyO3 dependencies. The [Rust standard library](https://github.com/rust-lang/rust) has separate notices.
+- The full reader also uses [OpenCV](https://github.com/opencv/opencv/blob/5.0.0/LICENSE) via the system installation or [opencv-spm](https://github.com/yeatse/opencv-spm/releases/tag/5.0.0) on iOS. Retain the applicable Apache-2.0 notices, including Arm Limited’s KleidiCV where linked. Check each app or wheel against its own linked components.
 
-| Component | Source | License |
-| --- | --- | --- |
-| OpenCV 5.0.0 | System OpenCV (Linux) / [opencv-spm 5.0.0](https://github.com/yeatse/opencv-spm/releases/tag/5.0.0) (iOS) | [Apache-2.0](https://github.com/opencv/opencv/blob/5.0.0/LICENSE) |
-| Arm KleidiCV 26.03 | Linked via OpenCV arm64 build | Apache-2.0 (Arm Limited) |
-| Rust crates (`serde`, `serde_core`, `serde_json`, `itoa`, `memchr`, `zmij`) | Pinned in `core/Cargo.lock` | MIT / Apache-2.0 — full texts in [licenses/rust-ios](licenses/rust-ios) |
-| Rust 1.94.1 standard library | Rust toolchain (`e408947b`) | MIT / Apache-2.0 + Unicode-3.0 — supplemental notices in [licenses/rust-1.94.1-supplement.txt](licenses/rust-1.94.1-supplement.txt) |
-| `tract` and `PyO3` | Optional `braille-infer` / `braille-py` crates | MIT / Apache-2.0 |
+## Models and training data
 
-## Clean-Room Model Lineage
+The [training source](https://github.com/debrailler/debrailler-research/tree/87110866eeae17c1b695a5e7afde35c691af2e12) and `models/manifest.json` record model provenance. Initial weights come from [OpenMMLab RTMDet-s](https://github.com/open-mmlab/mmdetection) (`rtmdet_s_8xb32-300e_coco`) and [timm MobileNetV4-Conv-Medium](https://github.com/huggingface/pytorch-image-models) (`mobilenetv4_conv_medium.e500_r224_in1k`), both Apache-2.0.
 
-All four shipped models are trained cleanly without Ultralytics or any copyleft model weights:
-
-| Component | Upstream Source | License |
-| --- | --- | --- |
-| OpenMMLab RTMDet-s (`CSPNeXt-s` + `CSPNeXtPAFPN`) | [open-mmlab/mmdetection](https://github.com/open-mmlab/mmdetection) (`rtmdet_s_8xb32-300e_coco`) | Apache-2.0 |
-| `timm` MobileNetV4-Conv-Medium | [huggingface/pytorch-image-models](https://github.com/huggingface/pytorch-image-models) (`mobilenetv4_conv_medium.e500_r224_in1k`) | Apache-2.0 |
-
-## Training Datasets
-
-- **Angelina Braille Images Dataset** — Ilya G. Ovodov, [CC-BY-4.0](https://github.com/IlyaOvodov/AngelinaDataset)
-- **Double-Sided Braille Image Dataset (DSBI)** — Renqiang Li, Hong Liu, Xiangdong Wang, Yueliang Qian (ICT, CAS), [GitHub](https://github.com/yeluo1994/DSBI)
-- **Natural-Scene Signs Corpus** — Audited CC-BY-4.0 Roboflow datasets and Wikimedia Commons (CC0 / PD / CC-BY / CC-BY-SA) via [`debrailler-dataset`](https://github.com/debrailler/debrailler-dataset)
-
-## Binary Distribution Notes
-
-When distributing compiled binaries (iOS archives, decoder archives, or Python wheels), retain the applicable notices in `licenses/rust-ios/`, `licenses/rust-1.94.1-supplement.txt`, and the linked OpenCV/KleidiCV notices matching the final binary link map.
+- [Angelina Braille Images Dataset](https://github.com/IlyaOvodov/AngelinaDataset) by Ilya G. Ovodov (CC BY 4.0).
+- [Double-Sided Braille Image Dataset](https://github.com/yeluo1994/DSBI) by Renqiang Li, Hong Liu, Xiangdong Wang and Yueliang Qian (ICT, CAS).
+- [Natural-scene signs](https://github.com/debrailler/debrailler-dataset) from Roboflow (CC BY 4.0) and Wikimedia Commons (CC0, public domain, CC BY and CC BY-SA). See the dataset for individual credits.

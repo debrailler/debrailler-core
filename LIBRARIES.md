@@ -59,8 +59,20 @@ To rebuild all release archives locally from this repository (requires Rust `1.9
 ```sh
 rustup toolchain install 1.94.1 --profile minimal --no-self-update
 export RUSTUP_TOOLCHAIN=1.94.1
-cargo build --locked --release --manifest-path core/Cargo.toml -p braille-ffi
 python3 -B Scripts/package-decoder.py
 ```
 
-Outputs are written to `build/downloads/` along with `cargo-tree.txt`, `archive-members.txt`, `smoke-dependencies.txt`, and `licenses/`. Set `CARGO_NET_OFFLINE=true` for cached offline builds.
+Find the archives and platform checksums in `build/downloads/`. The decoder ZIP includes `cargo-tree.txt`, `archive-members.txt`, `smoke-dependencies.txt` and `licenses/`. For offline builds, first cache the workspace dependencies with `cargo fetch --locked --manifest-path core/Cargo.toml`, then set `CARGO_NET_OFFLINE=true`.
+
+## Collect Rust notices for iOS
+
+Use the same pinned toolchain for the app build and the notices. From the Core checkout, choose a new output directory and run
+
+```sh
+export RUSTUP_TOOLCHAIN=1.94.1
+python3 -B Scripts/rust_notices.py --target aarch64-apple-ios --output build/ios-notices
+```
+
+The collector uses the locked `braille-ffi` build and its default features, as in `Scripts/build-rust.sh`. Keep `cargo-tree.txt` for review. Include all files under `licenses/` in the distribution, preserving the original text. The `rust-ios/<crate>-<version>/` directories include build dependencies and proc macros. The separate `rust-stdlib/` directory contains the toolchain's `COPYRIGHT-library.html`, its `licenses/` and the verified standard library supplement.
+
+For custom builds, pass the same `--features` and `--no-default-features` options to the collector. A dependency update with unchanged licensing needs only the usual lockfile update. If collection stops for a new license, changed text or extra notice, review the upstream files and update `REVIEWED` in `Scripts/rust_notices.py`. A Rust toolchain update also requires checking the standard library's own dependency notices.

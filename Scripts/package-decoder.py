@@ -64,8 +64,7 @@ def stage_source(src, root=ROOT):
                 f"Unsafe or missing source file: {name}")
         require(p.suffix in {".rs", ".toml", ".lock", ".c", ".cpp", ".h", ".hpp", ".modulemap",
                              ".swift", ".py", ".sh", ".json", ".yml", ".md", ".txt"}
-                or p.name in {".gitignore", "LICENSE", "LICENSE-APACHE", "LICENSE-MIT",
-                              "LICENSE-UNICODE", "UNLICENSE"}, f"Unexpected type: {name}")
+                or p.name in {".gitignore", "LICENSE"}, f"Unexpected type: {name}")
         data = p.read_bytes()
         require(b"\0" not in data and not data.startswith(b"version https://git-lfs."),
                 f"Unexpected payload: {name}")
@@ -80,33 +79,6 @@ def stage_source(src, root=ROOT):
 
 def output(*args, **kw):
     return subprocess.check_output(args, text=True, **kw)
-
-
-def notices(src, bundle, cargo):
-    # Cargo tree includes proc macros and their host dependencies. They are build
-    # inputs. Archive members and the linked C example give separate link evidence.
-    tree = output(*cargo("tree", "-p", "braille-ffi", "--edges", "normal,build",
-                         "--format", "{p} | {f} | {l}"))
-    (bundle / "cargo-tree.txt").write_text(tree.replace(str(src), "debrailler-core"))
-    crates = {f"{name}-{version}" for name, version in
-              re.findall(r"([\w-]+) v([\d.]+) (?:\(proc-macro\) )?\|", tree)}
-    inventory = src / "licenses/rust-ios"
-    require(crates == {p.name for p in inventory.iterdir()}, "Review dependency notices")
-    for crate in sorted(crates):
-        upstream, = (CARGO_HOME / "registry/src").glob("index.crates.io-*/" + crate)
-        texts = {p.name: p.read_bytes() for p in upstream.iterdir()
-                 if p.name.upper().startswith(("LICENSE", "UNLICENSE", "COPYRIGHT", "NOTICE"))}
-        require(texts and texts == {p.name: p.read_bytes() for p in (inventory / crate).iterdir()},
-                f"Review license texts for {crate}")
-    shutil.copytree(inventory, bundle / "licenses/rust-ios")
-    rust = Path(output("rustc", "--print", "sysroot").strip()) / "share/doc/rust"
-    dest = bundle / "licenses/rust-stdlib"
-    shutil.copytree(rust / "licenses", dest / "licenses")
-    shutil.copyfile(rust / "COPYRIGHT-library.html", dest / "COPYRIGHT-library.html")
-    supplement = src / "licenses/rust-1.94.1-supplement.txt"
-    require(sha(supplement) == "3589119dfef341beb31e571a5e717e4405dafc390443b40d2994825d0a9f53a0",
-            "Review Rust 1.94.1 supplemental notices")
-    shutil.copyfile(supplement, dest / supplement.name)
 
 
 def link_check(bundle, scratch, libs):
@@ -148,7 +120,9 @@ def build(src, scratch, downloads, target, rustc):
     require(libs and all(re.fullmatch(r"-l[\w.-]+", arg) for arg in libs), "Review native link flags")
 
     bundle = scratch / f"debrailler-decoder-{target}"
-    (bundle / "lib").mkdir(parents=True)
+    subprocess.run([sys.executable, "-B", src / "Scripts/rust_notices.py",
+                    "--target", target, "--output", bundle], check=True)
+    (bundle / "lib").mkdir()
     staticlib = build_dir / target / "release/libbraille_ffi.a"
     shutil.copyfile(staticlib, bundle / "lib/libbraille_ffi.a")
     shutil.copytree(src / "core/braille-ffi/include", bundle / "include")
@@ -157,7 +131,6 @@ def build(src, scratch, downloads, target, rustc):
     shutil.copyfile(src / "LIBRARIES.md", bundle / "README.md")
     shutil.copyfile(src / "Tests/native/decoder-smoke.c", bundle / "smoke.c")
     (bundle / "native-libs.txt").write_text(" ".join(libs) + "\n")
-    notices(src, bundle, cargo)
     link_check(bundle, scratch, libs)
 
     # Cargo normalizes the workspace manifest and verifies this standalone crate.
